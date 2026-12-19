@@ -1,0 +1,16 @@
+{
+  "name": "HerbSphere Business Management Suite",
+  "short_name": "HerbSphere",
+  "description": "AI-powered business management platform for Herbal & Aromatics businesses.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fbf7",
+  "theme_color": "#15803d",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

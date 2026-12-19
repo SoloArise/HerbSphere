@@ -107,6 +107,8 @@ router.get("/google/callback", (req, res, next) => {
           role: "user",
         });
       }
+      const { seedUserDatabase } = require("../config/db");
+      await seedUserDatabase(user._id);
       const token = generateToken(user._id);
       res.redirect(`${process.env.CLIENT_URL || "http://localhost:3000"}/dashboard?token=${token}`);
     };

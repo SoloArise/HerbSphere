@@ -8,7 +8,7 @@ function createHttpError(statusCode, message) {
 
 async function getAllOrders(req, res, next) {
   try {
-    const orders = await Order.find({})
+    const orders = await Order.find({ user: req.user._id })
       .populate("customer")
       .populate("products.product");
     res.status(200).json({
@@ -23,7 +23,7 @@ async function getAllOrders(req, res, next) {
 
 async function getOrderById(req, res, next) {
   try {
-    const order = await Order.findById(req.params.id)
+    const order = await Order.findOne({ _id: req.params.id, user: req.user._id })
       .populate("customer")
       .populate("products.product");
 
@@ -48,9 +48,9 @@ async function createOrder(req, res, next) {
       throw createHttpError(400, "Customer, products list, and total amount are required");
     }
 
-    const order = await Order.create({ customer, products, totalAmount, status });
+    const order = await Order.create({ user: req.user._id, customer, products, totalAmount, status });
 
-    const populatedOrder = await Order.findById(order._id)
+    const populatedOrder = await Order.findOne({ _id: order._id, user: req.user._id })
       .populate("customer")
       .populate("products.product");
 
@@ -71,8 +71,8 @@ async function updateOrder(req, res, next) {
       throw createHttpError(400, "Customer, products list, and total amount are required");
     }
 
-    const order = await Order.findByIdAndUpdate(
-      req.params.id,
+    const order = await Order.findOneAndUpdate(
+      { _id: req.params.id, user: req.user._id },
       { customer, products, totalAmount, status },
       { new: true, runValidators: true }
     )
@@ -94,7 +94,7 @@ async function updateOrder(req, res, next) {
 
 async function deleteOrder(req, res, next) {
   try {
-    const order = await Order.findByIdAndDelete(req.params.id);
+    const order = await Order.findOneAndDelete({ _id: req.params.id, user: req.user._id });
 
     if (!order) {
       throw createHttpError(404, "Order not found");

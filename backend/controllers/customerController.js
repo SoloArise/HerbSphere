@@ -8,7 +8,7 @@ function createHttpError(statusCode, message) {
 
 async function getAllCustomers(req, res, next) {
   try {
-    const customers = await Customer.find({});
+    const customers = await Customer.find({ user: req.user._id });
     res.status(200).json({
       success: true,
       count: customers.length,
@@ -21,7 +21,7 @@ async function getAllCustomers(req, res, next) {
 
 async function getCustomerById(req, res, next) {
   try {
-    const customer = await Customer.findById(req.params.id);
+    const customer = await Customer.findOne({ _id: req.params.id, user: req.user._id });
 
     if (!customer) {
       throw createHttpError(404, "Customer not found");
@@ -44,7 +44,7 @@ async function createCustomer(req, res, next) {
       throw createHttpError(400, "Name, email, phone, and address are required");
     }
 
-    const customer = await Customer.create({ name, email, phone, address });
+    const customer = await Customer.create({ user: req.user._id, name, email, phone, address });
 
     res.status(201).json({
       success: true,
@@ -63,8 +63,8 @@ async function updateCustomer(req, res, next) {
       throw createHttpError(400, "Name, email, phone, and address are required");
     }
 
-    const customer = await Customer.findByIdAndUpdate(
-      req.params.id,
+    const customer = await Customer.findOneAndUpdate(
+      { _id: req.params.id, user: req.user._id },
       { name, email, phone, address },
       { new: true, runValidators: true }
     );
@@ -84,7 +84,7 @@ async function updateCustomer(req, res, next) {
 
 async function deleteCustomer(req, res, next) {
   try {
-    const customer = await Customer.findByIdAndDelete(req.params.id);
+    const customer = await Customer.findOneAndDelete({ _id: req.params.id, user: req.user._id });
 
     if (!customer) {
       throw createHttpError(404, "Customer not found");

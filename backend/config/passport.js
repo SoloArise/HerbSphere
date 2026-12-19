@@ -44,6 +44,9 @@ passport.use(
           role: "user",
         });
 
+        const { seedUserDatabase } = require("./db");
+        await seedUserDatabase(user._id);
+
         return done(null, user);
       } catch (error) {
         return done(error, null);

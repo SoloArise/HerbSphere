@@ -16,7 +16,7 @@ async function seedDatabase() {
           price: p.price,
           stock: p.stock,
           description: p.description,
-          image: "/images/placeholder.jpg",
+          image: p.image || "/images/placeholder.jpg",
         }))
       );
       console.log(`${seededProducts.length} products seeded successfully!`);
@@ -84,10 +84,10 @@ async function seedDatabase() {
 }
 
 async function connectDB() {
-  const mongoURI = process.env.MONGO_URI;
+  const mongoURI = process.env.DATABASE_URL || process.env.MONGO_URI;
 
   if (!mongoURI) {
-    console.error("MONGO_URI environment variable is not defined!");
+    console.error("DATABASE_URL or MONGO_URI environment variable is not defined!");
     process.exit(1);
   }
 
@@ -117,4 +117,89 @@ async function connectDB() {
   }
 }
 
-module.exports = connectDB;
+async function seedUserDatabase(userId) {
+  try {
+    const Product = require("../models/Product");
+    const Customer = require("../models/Customer");
+    const Order = require("../models/Order");
+    const productsData = require("../data/products");
+
+    // Check if this user already has products. If not, seed.
+    const productCount = await Product.countDocuments({ user: userId });
+    if (productCount === 0) {
+      console.log(`Seeding initial products for user ${userId}...`);
+      const userProducts = productsData.map((p) => ({
+        user: userId,
+        name: p.name,
+        category: p.category,
+        price: p.price,
+        stock: p.stock,
+        description: p.description,
+        image: p.image || "/images/placeholder.jpg",
+      }));
+      const seededProducts = await Product.insertMany(userProducts);
+
+      // Now seed customers for this user
+      const seededCustomers = await Customer.insertMany([
+        { user: userId, name: "Maria Santos", email: `maria-${userId}@example.com`, phone: "+1234567890", address: "123 Herbs Lane" },
+        { user: userId, name: "James Okafor", email: `james-${userId}@example.com`, phone: "+1987654321", address: "456 Spice Road" },
+        { user: userId, name: "Priya Mehta", email: `priya-${userId}@example.com`, phone: "+1122334455", address: "789 Tulsi Blvd" },
+        { user: userId, name: "Lena Novak", email: `lena-${userId}@example.com`, phone: "+1556677889", address: "101 Lavender Way" },
+        { user: userId, name: "Tom Fischer", email: `tom-${userId}@example.com`, phone: "+1998877665", address: "202 Mint Street" },
+      ]);
+
+      // Seed orders for this user
+      const ordersToSeed = [
+        {
+          user: userId,
+          customer: seededCustomers[0]._id,
+          products: [{ product: seededProducts[0]._id, quantity: 4 }],
+          totalAmount: seededProducts[0].price * 4,
+          status: "Fulfilled",
+          createdAt: new Date("2026-06-19T10:00:00Z"),
+        },
+        {
+          user: userId,
+          customer: seededCustomers[1]._id,
+          products: [{ product: seededProducts[1]._id, quantity: 4 }],
+          totalAmount: seededProducts[1].price * 4,
+          status: "Processing",
+          createdAt: new Date("2026-06-19T11:00:00Z"),
+        },
+        {
+          user: userId,
+          customer: seededCustomers[2]._id,
+          products: [{ product: seededProducts[2]._id, quantity: 3 }],
+          totalAmount: seededProducts[2].price * 3,
+          status: "Fulfilled",
+          createdAt: new Date("2026-06-18T09:00:00Z"),
+        },
+        {
+          user: userId,
+          customer: seededCustomers[3]._id,
+          products: [{ product: seededProducts[3]._id, quantity: 3 }],
+          totalAmount: seededProducts[3].price * 3,
+          status: "Pending",
+          createdAt: new Date("2026-06-18T14:00:00Z"),
+        },
+        {
+          user: userId,
+          customer: seededCustomers[4]._id,
+          products: [{ product: seededProducts[4]._id, quantity: 3 }],
+          totalAmount: seededProducts[4].price * 3,
+          status: "Fulfilled",
+          createdAt: new Date("2026-06-17T15:00:00Z"),
+        },
+      ];
+      await Order.insertMany(ordersToSeed);
+      console.log(`Successfully seeded default dataset for user ${userId}.`);
+    }
+  } catch (error) {
+    console.error(`Error seeding user database for ${userId}: ${error.message}`);
+  }
+}
+
+module.exports = {
+  connectDB,
+  seedUserDatabase,
+};

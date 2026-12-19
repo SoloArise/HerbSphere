@@ -19,6 +19,10 @@ const orderItemSchema = new mongoose.Schema({
 
 const orderSchema = new mongoose.Schema(
   {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
     customer: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Customer",

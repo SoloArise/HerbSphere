@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const generateToken = require("../utils/generateToken");
+const { seedUserDatabase } = require("../config/db");
 
 function createHttpError(statusCode, message) {
   const error = new Error(message);
@@ -27,6 +28,9 @@ async function registerUser(req, res, next) {
       email,
       password,
     });
+
+    // Seed database for this user
+    await seedUserDatabase(user._id);
 
     res.status(201).json({
       success: true,
