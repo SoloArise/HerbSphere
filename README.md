@@ -229,6 +229,3 @@ For setup instructions on MongoDB Atlas, Google OAuth, Render (backend), and Ver
 
 ---
 
-## Author
-
-Built by **Harsh Verma** ([@SoloArise](https://github.com/SoloArise))
